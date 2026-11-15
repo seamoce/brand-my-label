@@ -25,6 +25,8 @@ BASE = "https://labels.sim1.org"
 PAGES = {"it": "/", "en": "/en/"}
 GUIDE_TEMPLATE = ROOT / "site" / "guida.html"
 GUIDE_PATH = "/guida/logo-etichetta-vinted/"
+GUIDA_INDEX_PATH = "/guida/"
+GUIDA_INDEX_TEMPLATE = ROOT / "site" / "guida-index.html"
 GUIDE = {
     "title": "Come mettere il logo sull'etichetta Vinted (gratis) | Brand My Label",
     "headline": "Come aggiungere il logo all'etichetta di spedizione Vinted (gratis)",
@@ -125,8 +127,9 @@ def carrier_page(key: str) -> str:
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Brand My Label", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Guida logo etichetta Vinted", "item": BASE + GUIDE_PATH},
-            {"@type": "ListItem", "position": 3, "name": f"Etichetta {name}", "item": url},
+            {"@type": "ListItem", "position": 2, "name": "Guide", "item": BASE + GUIDA_INDEX_PATH},
+            {"@type": "ListItem", "position": 3, "name": f"Guida logo etichetta Vinted", "item": BASE + GUIDE_PATH},
+            {"@type": "ListItem", "position": 4, "name": f"Etichetta {name}", "item": url},
         ],
     }, {
         "@context": "https://schema.org", "@type": "FAQPage",
@@ -152,7 +155,7 @@ def carrier_page(key: str) -> str:
     others = " · ".join(f'<a href="{carrier_path(k)}">{v["name"]}</a>' for k, v in CARRIERS.items() if k != key)
     faq = "".join(f"\n    <h3>{html.escape(q)}</h3>\n    <p>{html.escape(a)}</p>" for q, a in CARRIER_FAQ)
     article = f"""  <article>
-    <nav class="crumbs"><a href="/">Brand My Label</a> › <a href="{GUIDE_PATH}">Guide</a> › {name}</nav>
+    <nav class="crumbs"><a href="/">Brand My Label</a> › <a href="{GUIDA_INDEX_PATH}">Guide</a> › {name}</nav>
     <h1>{h1}</h1>
     <p class="lead">{c['intro']}</p>
     <p class="meta">Aggiornata il {{{{UPDATED}}}}</p>
@@ -319,7 +322,8 @@ def guide_head() -> str:
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Brand My Label", "item": BASE + "/"},
-            {"@type": "ListItem", "position": 2, "name": "Guida logo etichetta Vinted", "item": url},
+            {"@type": "ListItem", "position": 2, "name": "Guide", "item": BASE + GUIDA_INDEX_PATH},
+            {"@type": "ListItem", "position": 3, "name": "Guida logo etichetta Vinted", "item": url},
         ],
     }]
     return f"""<title>{e(GUIDE['title'])}</title>
@@ -331,6 +335,48 @@ def guide_head() -> str:
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{e(GUIDE['title'])}">
 <meta property="og:description" content="{e(GUIDE['description'])}">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="{BASE}/og-it.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{BASE}/og-it.png">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>"""
+
+
+def guida_index_head() -> str:
+    url = BASE + GUIDA_INDEX_PATH
+    e = lambda s: html.escape(s, quote=True)  # noqa: E731
+    items = [{"@type": "ListItem", "position": i + 1, "url": BASE + path, "name": name}
+             for i, (path, name) in enumerate(
+                 [(GUIDE_PATH, "Guida logo etichetta Vinted")]
+                 + [(carrier_path(k), f"Logo sull'etichetta {c['name']}") for k, c in CARRIERS.items()])]
+    ld = [{
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": "Guide: il logo sull'etichetta di spedizione",
+        "description": ("Tutte le guide per mettere gratis il logo del tuo negozio sull'etichetta di "
+                        "spedizione di Vinted, Poste Italiane, BRT, InPost e DPD."),
+        "inLanguage": "it", "url": url, "image": f"{BASE}/og-it.png",
+        "publisher": {"@type": "Organization", "name": "Brand My Label", "url": BASE + "/"},
+        "mainEntity": {"@type": "ItemList", "itemListElement": items},
+    }, {
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Brand My Label", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Guide", "item": url},
+        ],
+    }]
+    title = "Guide: il logo sull'etichetta di Vinted, BRT, Poste e altri | Brand My Label"
+    desc = ("Tutte le guide per mettere gratis il logo del tuo negozio sull'etichetta di spedizione "
+            "di Vinted, Poste Italiane, BRT, InPost e DPD: in un minuto, senza programmi di grafica.")
+    return f"""<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#f5c84c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brand My Label">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
 <meta property="og:locale" content="it_IT">
 <meta property="og:image" content="{BASE}/og-it.png">
 <meta property="og:image:width" content="1200">
@@ -362,6 +408,8 @@ def build() -> dict[Path, str]:
         .replace("{{UPDATED}}", f"{d} {months[m - 1]} {y}"))
     for key in CARRIERS:
         files[DOCS / carrier_path(key).strip("/") / "index.html"] = carrier_page(key)
+    files[DOCS / GUIDA_INDEX_PATH.strip("/") / "index.html"] = (
+        GUIDA_INDEX_TEMPLATE.read_text().replace("{{HEAD}}", guida_index_head()))
     urls = "".join(
         f"""  <url>
     <loc>{BASE + path}</loc>
@@ -369,6 +417,11 @@ def build() -> dict[Path, str]:
     <xhtml:link rel="alternate" hreflang="en" href="{BASE}/en/"/>
   </url>
 """ for path in PAGES.values())
+    urls += f"""  <url>
+    <loc>{BASE + GUIDA_INDEX_PATH}</loc>
+    <lastmod>{GUIDE["updated"]}</lastmod>
+  </url>
+"""
     urls += f"""  <url>
     <loc>{BASE + GUIDE_PATH}</loc>
     <lastmod>{GUIDE["updated"]}</lastmod>
