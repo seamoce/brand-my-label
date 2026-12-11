@@ -24,7 +24,7 @@ gcloud run deploy brand-my-label --image $R:v2 \
   --region europe-west1 --allow-unauthenticated \
   --memory 512Mi --cpu 1 --concurrency 8 \
   --min-instances 0 --max-instances 2 --timeout 60 --cpu-throttling \
-  --set-env-vars "^;^ALLOWED_ORIGINS=https://labels.sim1.org,https://sim186.github.io;POSTHOG_PROJECT_TOKEN=phc_xxx;POSTHOG_HOST=https://eu.i.posthog.com"
+  --set-env-vars "^;^ALLOWED_ORIGINS=https://labels.sim1.org,https://seamoce.github.io;POSTHOG_PROJECT_TOKEN=phc_xxx;POSTHOG_HOST=https://eu.i.posthog.com"
 ```
 
 - `^;^` switches gcloud's list separator to `;` so the comma-separated origins survive.
