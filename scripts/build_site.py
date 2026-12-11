@@ -267,7 +267,7 @@ def head(lang: str, strings: dict) -> str:
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "image": f"{BASE}/og-{lang}.png",
         "isAccessibleForFree": True,
-        "sameAs": ["https://github.com/sim186/brand-my-label"],
+        "sameAs": ["https://github.com/seamoce/brand-my-label"],
     }
     site = {
         "@context": "https://schema.org",
